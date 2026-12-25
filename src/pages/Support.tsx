@@ -8,7 +8,7 @@ const faqs = [
     items: [
       {
         q: 'Is PageCraft free to use?',
-        a: 'Yes, PageCraft is completely free. All core PDF tools — merge, extract, watermark, image-to-PDF, and password lock — are available at no cost with no sign-up required.',
+        a: 'Yes, PageCraft is completely free. The available tools include merge, extract pages, watermark, image-to-PDF, and page rotation, with no sign-up required.',
       },
       {
         q: 'Do I need to create an account?',
@@ -50,7 +50,7 @@ const faqs = [
       },
       {
         q: 'What file formats are supported?',
-        a: 'For PDF tools: .pdf files. For Image to PDF: .jpg, .jpeg, .png, .webp. For watermarking, the output is always a .pdf file.',
+        a: 'For PDF tools: .pdf files. For Image to PDF: .jpg, .jpeg, and .png. For watermarking and page rotation, the output is a .pdf file.',
       },
       {
         q: 'Can I merge more than 2 PDFs at once?',
@@ -61,12 +61,12 @@ const faqs = [
         a: 'Use the Extract Pages tool, enter the page numbers or ranges you want (e.g. 1, 3, 5-8), and click Extract. The selected pages will be saved as a new PDF.',
       },
       {
-        q: 'Will the password lock feature encrypt my PDF?',
-        a: 'Yes. PageCraft uses AES-256 encryption (via pdf-lib) when applying password protection. This is a strong industry-standard encryption method.',
+        q: 'Can I rotate PDF pages?',
+        a: 'Yes. Choose Rotate Pages, select 90°, 180°, or 270°, and download the rotated copy. The original file is not changed.',
       },
       {
-        q: 'Can I remove a password from a PDF?',
-        a: 'Currently PageCraft supports adding password protection. A "remove password" feature is on the roadmap. If you already know the password, most PDF readers (including Chrome\'s built-in viewer) can export a copy without the password.',
+        q: 'Can PageCraft password-protect a PDF?',
+        a: 'No. PageCraft does not currently encrypt or password-protect PDFs. Do not rely on PageCraft to secure sensitive files; use a trusted PDF application with encryption support.',
       },
     ],
   },

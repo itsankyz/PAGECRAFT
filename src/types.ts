@@ -1,4 +1,4 @@
-export type ToolMode = 'merge' | 'split' | 'format' | 'watermark' | 'convert' | 'password';
+export type ToolMode = 'merge' | 'split' | 'format' | 'watermark' | 'convert' | 'rotate';
 
 export interface UploadedFile {
   id: string;

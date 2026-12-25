@@ -1,20 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { Heart, Trophy } from 'lucide-react';
-
-interface Supporter {
-  name: string;
-  amount: number;
-  message?: string;
-  date: string;
-}
-
-const recentSupporters: Supporter[] = [
-  { name: 'Gilles D.', amount: 18, message: 'Flickering UI is lovely, Pip is so cute!', date: 'Today' },
-  { name: 'Sarah Miller', amount: 9, message: 'The AI re-format tool is super clean!', date: 'Yesterday' },
-  { name: 'Renato S.', amount: 3, message: 'Keep the craft wheel spinning!', date: '2 days ago' },
-];
 
 export default function Donation() {
   const navigate = useNavigate();
@@ -63,28 +49,12 @@ export default function Donation() {
                 <h3 className="font-display text-xl font-bold text-[#00000b]">Ledger of Honor</h3>
               </div>
               <p className="text-xs text-[#78767d] font-body leading-relaxed mb-6">
-                A historical scroll of legendary patrons who help sustain the development of these digital tools.
+                Thank you to everyone who helps keep this independent project going.
               </p>
-              <div className="space-y-4 max-h-[350px] overflow-y-auto pr-1">
-                {recentSupporters.map((supporter, index) => (
-                  <motion.div
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    key={index}
-                    className="p-3.5 bg-white border border-[#00000b]/10 hover:border-[#FF6B35]/30 rounded-xs transition-colors text-left"
-                  >
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="font-display text-[#00000b] font-bold text-sm">{supporter.name}</span>
-                      <span className="font-mono text-xs font-bold text-[#FF6B35] bg-[#FF6B35]/5 px-2 py-0.5 rounded-sm">
-                        ₹{supporter.amount}
-                      </span>
-                    </div>
-                    {supporter.message && (
-                      <p className="text-xs text-[#47464c] italic font-body mt-1">"{supporter.message}"</p>
-                    )}
-                    <span className="text-[10px] text-[#78767d] font-mono block mt-2">{supporter.date}</span>
-                  </motion.div>
-                ))}
+              <div className="min-h-40 flex items-center justify-center rounded-sm border border-dashed border-[#00000b]/20 bg-white/70 p-6 text-center">
+                <p className="text-sm text-[#78767d] font-body leading-relaxed">
+                  Supporter names and messages will only be shared here with their permission.
+                </p>
               </div>
             </div>
             <div className="mt-6 pt-4 border-t border-[#00000b]/10 text-center">

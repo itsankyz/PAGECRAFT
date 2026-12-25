@@ -59,8 +59,8 @@ export default function PipAssistant({ currentTool, filesCount, isProcessing, ha
         case 'convert':
           setSpeech('Let us compile a gallery! Feed me images and I will bind them into a single crisp PDF.');
           break;
-        case 'password':
-          setSpeech('Secure vault locks! Place a PDF in the slot and we will seal it with cryptographic wax.');
+        case 'rotate':
+          setSpeech('Let’s get those pages straight! Add a PDF, choose a rotation, and download a corrected copy.');
           break;
       }
     } else {

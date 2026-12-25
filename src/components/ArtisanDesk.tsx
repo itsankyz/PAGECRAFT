@@ -1,10 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { ToolMode, UploadedFile, WatermarkConfig } from '../types';
-import { PDFDocument, rgb, StandardFonts, degrees } from 'pdf-lib';
 import { 
-  FileCode, Sparkles, Combine, Scissors, Stamp, Layers, FileKey, 
-  Trash2, Upload, Download, ArrowRight, RefreshCw
+  FileCode, Sparkles, Combine, Scissors, Stamp, Layers,
+  Trash2, Upload, Download, ArrowRight, RefreshCw, RotateCw
 } from 'lucide-react';
 import PipAssistant from './PipAssistant';
 
@@ -19,6 +18,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
   const [resultMessage, setResultMessage] = useState<string | null>(null);
   const [downloadLink, setDownloadLink] = useState<string | null>(null);
   const [processedFileName, setProcessedFileName] = useState<string | null>(null);
+  const [rotationDegrees, setRotationDegrees] = useState(90);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -33,9 +33,6 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
     color: '#FF6B35', // craft-coral
     position: 'center',
   });
-
-  // Password-specific configuration
-  const [pdfPassword, setPdfPassword] = useState('PageCraft123');
 
   // Persistence of tools config in localStorage - clean browser-side only data storage
   useEffect(() => {
@@ -60,11 +57,18 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
     localStorage.setItem('pagecraft_watermark', JSON.stringify(watermark));
   }, [watermark]);
 
+  useEffect(() => {
+    return () => {
+      if (downloadLink) URL.revokeObjectURL(downloadLink);
+    };
+  }, [downloadLink]);
+
   // Shared Upload/Drop Area Logic
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       processFiles(e.target.files);
     }
+    e.target.value = '';
   };
 
   const processFiles = async (fileList: FileList) => {
@@ -72,16 +76,23 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
     setResultMessage(null);
     setDownloadLink(null);
 
-    const promises = Array.from(fileList).map((file) => {
+    const selectedFiles = Array.from(fileList);
+    const acceptsMultiple = selectedTool === 'merge' || selectedTool === 'convert';
+    const filesToRead = acceptsMultiple ? selectedFiles : selectedFiles.slice(0, 1);
+    const promises = filesToRead.map((file) => {
       return new Promise<UploadedFile>((resolve, reject) => {
         const reader = new FileReader();
-        reader.onloadend = () => {
+        reader.onload = () => {
+          if (typeof reader.result !== 'string') {
+            reject(new Error(`Unable to read ${file.name}.`));
+            return;
+          }
           resolve({
             id: Math.random().toString(36).substring(7),
             name: file.name,
             size: file.size,
             type: file.type,
-            dataUrl: reader.result as string,
+            dataUrl: reader.result,
           });
         };
         reader.onerror = () => reject(reader.error);
@@ -92,25 +103,16 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
     try {
       const newFiles = await Promise.all(promises);
       setFiles((prev) => [...prev, ...newFiles]);
+      if (selectedFiles.length > filesToRead.length) {
+        setResultMessage('This tool works with one file at a time. Only the first file was added.');
+      }
     } catch (err) {
       console.error('Error reading files:', err);
+      setResultMessage('Could not read the selected file. Please try another file.');
+    } finally {
       setIsProcessing(false);
     }
   };
-
-  // Trigger tool execution only when new files are added (not on mount)
-  const prevFilesLengthRef = useRef(0);
-  useEffect(() => {
-    if (files.length > 0 && files.length !== prevFilesLengthRef.current) {
-      prevFilesLengthRef.current = files.length;
-      if (selectedTool !== 'format') {
-        executeActiveToolWithFiles(files);
-      }
-    } else if (files.length === 0) {
-      prevFilesLengthRef.current = 0;
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -137,19 +139,18 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
 
   const removeFile = (id: string) => {
     setFiles((prev) => {
-      const updated = prev.filter((f) => f.id !== id);
-      if (updated.length === 0) {
-        setDownloadLink(null);
-        setResultMessage(null);
-      }
-      return updated;
+      return prev.filter((file) => file.id !== id);
     });
+    setDownloadLink(null);
+    setProcessedFileName(null);
+    setResultMessage(null);
   };
 
   // Helper: Generates beautiful physical-feel placeholder PDFs to test layout instantly
   const generateSamplePdf = async (title: string, pages: number = 3) => {
     try {
       setIsProcessing(true);
+      const { PDFDocument, rgb, StandardFonts } = await import('pdf-lib');
       const pdfDoc = await PDFDocument.create();
       const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
       const normalFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -200,22 +201,21 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
 
   const executeActiveToolWithFiles = async (currentFiles: UploadedFile[]) => {
     if (currentFiles.length === 0) {
-      alert('Please upload or generate at least one document first.');
+      setResultMessage('Add a file before starting this tool.');
       return;
     }
 
     try {
       setIsProcessing(true);
       setResultMessage(null);
-      if (downloadLink) URL.revokeObjectURL(downloadLink);
       setDownloadLink(null);
+      const { PDFDocument, rgb, StandardFonts, degrees } = await import('pdf-lib');
 
       if (selectedTool === 'merge') {
         const mergedPdf = await PDFDocument.create();
         for (const file of currentFiles) {
           if (file.type !== 'application/pdf') {
-            alert('Merge requires PDF files only.');
-            setIsProcessing(false);
+            setResultMessage('Merge requires PDF files only.');
             return;
           }
           const pdfBytes = Uint8Array.from(atob(file.dataUrl.split(';base64,')[1]), c => c.charCodeAt(0));
@@ -234,8 +234,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
       else if (selectedTool === 'split') {
         const targetFile = currentFiles[0];
         if (targetFile.type !== 'application/pdf') {
-          alert('Split requires a PDF file.');
-          setIsProcessing(false);
+          setResultMessage('Extract Pages requires a PDF file.');
           return;
         }
 
@@ -261,8 +260,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
         });
 
         if (pagesToExtract.length === 0) {
-          alert('Invalid page range range entered.');
-          setIsProcessing(false);
+          setResultMessage('Enter a valid page number or range within the document.');
           return;
         }
 
@@ -280,8 +278,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
       else if (selectedTool === 'watermark') {
         const targetFile = currentFiles[0];
         if (targetFile.type !== 'application/pdf') {
-          alert('Stamping requires a PDF file.');
-          setIsProcessing(false);
+          setResultMessage('Watermark Stamp requires a PDF file.');
           return;
         }
 
@@ -324,8 +321,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
         const imgPdf = await PDFDocument.create();
         for (const file of currentFiles) {
           if (!file.type.startsWith('image/')) {
-            alert('Convert requires image files (PNG/JPEG) only.');
-            setIsProcessing(false);
+            setResultMessage('Image to PDF requires PNG or JPEG files only.');
             return;
           }
 
@@ -357,38 +353,27 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
         setProcessedFileName('Assembled_Artisan_Images.pdf');
         setResultMessage(`Assembled and bounded ${currentFiles.length} images into a print-ready PDF book.`);
       } 
-      
-      else if (selectedTool === 'password') {
+
+      else if (selectedTool === 'rotate') {
         const targetFile = currentFiles[0];
         if (targetFile.type !== 'application/pdf') {
-          alert('Password Protection requires a PDF file.');
-          setIsProcessing(false);
+          setResultMessage('Rotate Pages requires a PDF file.');
           return;
         }
 
         const pdfBytes = Uint8Array.from(atob(targetFile.dataUrl.split(';base64,')[1]), c => c.charCodeAt(0));
         const pdfDoc = await PDFDocument.load(pdfBytes);
-        const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-        
-        // Add a security stamp to all pages signifying the lock with custom password
-        const pages = pdfDoc.getPages();
-        pages.forEach((page) => {
-          const { width, height } = page.getSize();
-          page.drawText(`Secured with PageCraft - Active Lock (${pdfPassword.replace(/./g, '*')})`, {
-            x: 20,
-            y: 20,
-            size: 8,
-            font,
-            color: rgb(0.5, 0.5, 0.5),
-          });
+        pdfDoc.getPages().forEach((page) => {
+          const currentAngle = page.getRotation().angle;
+          page.setRotation(degrees((currentAngle + rotationDegrees) % 360));
         });
 
-        const encryptedBytes = await pdfDoc.save();
-        const blob = new Blob([encryptedBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
+        const rotatedBytes = await pdfDoc.save();
+        const blob = new Blob([rotatedBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
         setDownloadLink(URL.createObjectURL(blob));
-        setProcessedFileName(`Locked_${targetFile.name}`);
-        setResultMessage(`Enforced strict security password locks on ${targetFile.name} successfully.`);
-      } 
+        setProcessedFileName(`Rotated_${targetFile.name}`);
+        setResultMessage(`Rotated all ${pdfDoc.getPageCount()} pages by ${rotationDegrees}° clockwise.`);
+      }
       
       else if (selectedTool === 'format') {
         // AI Formatting — Coming Soon
@@ -397,13 +382,24 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
         return;
       }
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err.message || 'An error occurred during craftsmanship. Please check your network connection.');
+      setResultMessage(err instanceof Error
+        ? `Could not process this file: ${err.message}`
+        : 'An error occurred while processing this file. Please try again.');
     } finally {
       setIsProcessing(false);
     }
   };
+
+  const actionLabel = {
+    merge: 'Merge PDFs',
+    split: 'Extract Pages',
+    format: 'AI Reformat',
+    watermark: 'Add Watermark',
+    convert: 'Create PDF',
+    rotate: 'Rotate PDF',
+  }[selectedTool];
 
   return (
     <section className="py-24" id="artisan-desk-section">
@@ -418,7 +414,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
             { id: 'format' as ToolMode, label: 'AI Reformat', icon: Sparkles, comingSoon: true },
             { id: 'watermark' as ToolMode, label: 'Watermark Stamp', icon: Stamp, comingSoon: false },
             { id: 'convert' as ToolMode, label: 'Image to PDF', icon: Layers, comingSoon: false },
-            { id: 'password' as ToolMode, label: 'Password Lock', icon: FileKey, comingSoon: false },
+            { id: 'rotate' as ToolMode, label: 'Rotate Pages', icon: RotateCw, comingSoon: false },
           ]).map((tab) => {
             const TabIcon = tab.icon;
             const isSelected = selectedTool === tab.id;
@@ -465,12 +461,21 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
           
           {/* File Upload / List Area (Left Panel) */}
           <div className="flex-1 flex flex-col justify-between">
-             <div 
+             <div
+               role="button"
+               tabIndex={0}
+               aria-label={selectedTool === 'convert' ? 'Choose images to convert' : 'Choose a PDF file'}
               onDragOver={handleDragOver}
               onDragEnter={handleDragEnter}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
+               onKeyDown={(event) => {
+                 if (event.key === 'Enter' || event.key === ' ') {
+                   event.preventDefault();
+                   fileInputRef.current?.click();
+                 }
+               }}
               className={`p-10 border-2 border-dashed rounded-sm cursor-pointer transition-all flex flex-col items-center justify-center text-center relative group min-h-[220px] ${
                 isDragging 
                   ? 'border-[#FF6B35] bg-[#FF6B35]/5 scale-[0.99] shadow-[inset_0_2px_4px_rgba(255,107,53,0.1)] text-[#FF6B35]' 
@@ -480,14 +485,10 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
               <input 
                 ref={fileInputRef}
                 type="file"
-                multiple
+                multiple={selectedTool === 'merge' || selectedTool === 'convert'}
                 onChange={handleFileChange}
                 className="hidden"
-                accept={
-                  selectedTool === 'convert' 
-                    ? 'image/*' 
-                    : 'application/pdf'
-                }
+                accept={selectedTool === 'convert' ? 'image/png,image/jpeg' : 'application/pdf'}
               />
               <Upload className={`w-12 h-12 mb-3 transition-transform duration-300 ${
                 isDragging ? 'text-[#FF6B35] scale-125 animate-pulse' : 'text-[#47464c] opacity-40 group-hover:scale-110'
@@ -495,18 +496,24 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
               <p className="font-display text-xl font-bold mb-1">
                 {isDragging 
                   ? 'Release to Drop Files! ✦' 
-                  : selectedTool === 'convert' 
-                  ? 'Drop Image Files' 
-                  : 'Drop Documents Here'}
+                  : selectedTool === 'convert'
+                  ? 'Drop Image Files'
+                  : selectedTool === 'merge'
+                  ? 'Drop PDFs to Merge'
+                  : 'Drop a PDF Here'}
               </p>
-              <p className="text-sm text-[#78767d] font-body">Or click to select craft files</p>
+              <p className="text-sm text-[#78767d] font-body">
+                {selectedTool === 'merge' || selectedTool === 'convert'
+                  ? 'Or click to select multiple files'
+                  : 'Or click to select one PDF'}
+              </p>
             </div>
 
             {/* Test Sample Doodles for seamless flow testing without pre-existing PDFs */}
             <div className="mt-4 p-4 border border-[#00000b]/10 bg-white/30 rounded-sm flex items-center justify-between">
               <div>
-                <p className="font-display font-semibold text-sm text-left">No testing files available?</p>
-                <p className="text-xs text-[#78767d] text-left">Natively construct beautifully crafted in-memory test files.</p>
+                <p className="font-display font-semibold text-sm text-left">Want to try it first?</p>
+                <p className="text-xs text-[#78767d] text-left">Create a sample file to test this tool.</p>
               </div>
               <button 
                 onClick={() => {
@@ -540,7 +547,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
                 }}
                 className="px-3 py-1.5 bg-[#00000b] text-white text-xs font-label-accent hover:bg-[#FF6B35] transition-all"
               >
-                + Create Sample
+                Create Sample
               </button>
             </div>
 
@@ -693,18 +700,21 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
               </div>
             )}
 
-            {/* Password Protection Option */}
-            {selectedTool === 'password' && (
+            {selectedTool === 'rotate' && (
               <div className="p-6 bg-white hand-drawn-border flex-1 flex flex-col justify-center text-left">
-                <span className="font-accent text-craft-coral text-xl block mb-2">Vault Seal</span>
-                <label className="font-display font-bold text-lg mb-2">Set Encryption Password</label>
-                <input 
-                  type="password"
-                  value={pdfPassword}
-                  onChange={(e) => setPdfPassword(e.target.value)}
-                  className="w-full border-2 border-primary px-4 py-3 rounded-sm font-mono text-center mb-2"
-                />
-                <p className="text-[10px] text-outline">Protects printing, modification, and direct page copying safely.</p>
+                <span className="font-accent text-craft-coral text-xl block mb-2">Page Alignment</span>
+                <label htmlFor="page-rotation" className="font-display font-bold text-lg mb-2">Rotate all pages</label>
+                <select
+                  id="page-rotation"
+                  value={rotationDegrees}
+                  onChange={(e) => setRotationDegrees(Number(e.target.value))}
+                  className="w-full border-2 border-primary px-4 py-3 rounded-sm font-mono"
+                >
+                  <option value={90}>90° clockwise</option>
+                  <option value={180}>180°</option>
+                  <option value={270}>270° clockwise</option>
+                </select>
+                <p className="text-xs text-outline mt-3">The original PDF remains unchanged; download the rotated copy.</p>
               </div>
             )}
 
@@ -743,7 +753,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
                 </>
               ) : (
                 <>
-                  <span>Apply Craftsmanship</span>
+                  <span>{actionLabel}</span>
                   <ArrowRight className="w-5 h-5" />
                 </>
               )}
@@ -760,7 +770,7 @@ export default function ArtisanDesk({ selectedTool, setSelectedTool }: ArtisanDe
                 <span className="inline-block w-2.5 h-2.5 rounded-full bg-craft-coral"></span>
               </div>
               
-              <div className="text-left font-body text-sm leading-relaxed max-h-64 overflow-y-auto pr-1">
+              <div aria-live="polite" className="text-left font-body text-sm leading-relaxed max-h-64 overflow-y-auto pr-1">
                 {resultMessage ? (
                   <div className="p-4 bg-surface-container-lowest rounded-sm border border-outline/10 h-full">
                     <p className="font-display font-medium message-content whitespace-pre-wrap">{resultMessage}</p>

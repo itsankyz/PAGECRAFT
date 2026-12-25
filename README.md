@@ -7,8 +7,10 @@ A physical-feel digital workshop for PDF document artisans.
 - Extract Pages
 - Watermark Stamp
 - Image to PDF
-- Password Lock
+- Rotate PDF pages
 - AI Smart Formatting *(coming soon)*
+
+PDF processing runs in the browser. PageCraft does not currently support PDF password encryption.
 
 ## Tech Stack
 - React 19 + TypeScript

@@ -9,15 +9,15 @@ export default function FAQ() {
   const faqItems: FAQItem[] = [
     {
       question: 'Is my data secure on PageCraft?',
-      answer: '"Your documents are processed securely. We utilize server-side APIs that protect any exposed credentials and encrypt data in transit. We prioritize safety and artisan integrity for all uploaded files."'
+      answer: 'PDF tools run in your browser, so files stay on your device during processing. AI Smart Formatting is not available yet; if introduced, it will clearly explain what data is sent before you choose to use it.'
     },
     {
       question: 'Is PageCraft truly free of charge?',
-      answer: '"Yes! We have removed all subscription paywalls and billing accounts. Every single document tool—including the Gemini smart AI formatting suite—is 100% free. If our workshop saves you time, you can drop a coin in Pip’s slot optionally."'
+      answer: 'Yes. The available PDF tools are free and do not require an account. AI Smart Formatting is still in development. If our workshop saves you time, you can optionally support it with a donation.'
     },
     {
       question: 'Why did you switch to a voluntary donation model?',
-      answer: '"As digital artisans, we believe utilities should be as cozy and delightful as hand-pressed paper. Subscriptions add stress. By shifting to a supportive patron model, we keep Pip fueled by the community while ensuring everyone can craft beautifully."'
+      answer: 'We believe document tools should be accessible without subscriptions. Optional community support helps keep PageCraft available to everyone.'
     }
   ];
 

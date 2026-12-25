@@ -1,6 +1,6 @@
 {
   "name": "PageCraft",
-  "description": "Your PDFs, Perfectly Crafted. An artisan workshop for converting, merging, splitting, watermarking, and AI formatting documents.",
+  "description": "Free browser-based PDF tools for merging, extracting, watermarking, converting images, and rotating pages.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

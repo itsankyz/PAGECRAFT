@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ToolMode } from '../types';
-import { Sparkles, Combine, Scissors, FileKey, Layers, Stamp } from 'lucide-react';
+import { Sparkles, Combine, Scissors, Layers, Stamp, RotateCw } from 'lucide-react';
 
 interface ToolkitBentoProps {
   onSelectTool: (tool: ToolMode) => void;
@@ -12,36 +12,36 @@ export default function ToolkitBento({ onSelectTool }: ToolkitBentoProps) {
     {
       id: 'convert',
       title: 'Image to PDF',
-      description: 'Transform multiple images into single print-ready PDFs. Compile galleries, receipts, and drawings into structured files.',
+      description: 'Turn a batch of PNG or JPEG images into a clean, print-ready PDF.',
       icon: Layers,
       color: 'text-[#FF6B35]',
     },
     {
       id: 'split',
       title: 'Extract Pages',
-      description: 'Isolate pages or extract a batch of custom page ranges into brand-new document craft-works instantly.',
+      description: 'Extract the exact pages you need with simple page ranges.',
       icon: Scissors,
       color: 'text-secondary-container',
     },
     {
       id: 'merge',
       title: 'Merge PDFs',
-      description: 'Combine several documents into a coherent single book-bind. Stitch and bundle multiple independent PDF files.',
+      description: 'Combine multiple PDFs into one document, in the order you choose.',
       icon: Combine,
       color: 'text-primary',
     },
     {
       id: 'watermark',
       title: 'Watermark Stamp',
-      description: 'Stamp customized felt text with tailored transparency, font, and positioning to sign your creations.',
+      description: 'Add a custom text watermark with adjustable color, opacity, and position.',
       icon: Stamp,
       color: 'text-[#845400]',
     },
     {
-      id: 'password',
-      title: 'Password Lock',
-      description: 'Enforce security seals with full cryptographic password protection, protecting sensitive information.',
-      icon: FileKey,
+      id: 'rotate',
+      title: 'Rotate Pages',
+      description: 'Rotate every page in a PDF by 90°, 180°, or 270° and download the corrected file.',
+      icon: RotateCw,
       color: 'text-outline',
     }
   ];
@@ -56,9 +56,10 @@ export default function ToolkitBento({ onSelectTool }: ToolkitBentoProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-4 auto-rows-auto gap-6">
           {/* Main Large Card - AI Formatting (SaaS Aesthetic Highlight) */}
-          <motion.div 
+          <motion.button
+            type="button"
             whileHover={{ y: -7, rotateX: 2, rotateY: -1, rotate: 0 }}
-            className="md:col-span-2 md:row-span-2 p-8 bg-white hand-drawn-border tilt-1 cursor-pointer transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
+            className="md:col-span-2 md:row-span-2 w-full text-left p-8 bg-white hand-drawn-border tilt-1 cursor-pointer transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
             onClick={() => onSelectTool('format')}
           >
             {/* Coming Soon Badge */}
@@ -82,7 +83,7 @@ export default function ToolkitBento({ onSelectTool }: ToolkitBentoProps) {
                 "Simply submit any documentation. Choose your preferred formatting tool, and we will clean up the draft layout perfectly."
               </p>
             </div>
-          </motion.div>
+          </motion.button>
 
           {/* Other Grid Items */}
           {tools.map((tool, idx) => {
@@ -92,11 +93,12 @@ export default function ToolkitBento({ onSelectTool }: ToolkitBentoProps) {
             const rotClass = rotations[idx % rotations.length];
 
             return (
-              <motion.div
+              <motion.button
+                type="button"
                 key={tool.id}
                 whileHover={{ y: -7, rotateX: 2, rotateY: idx % 2 === 0 ? 1 : -1, rotate: 0 }}
                 onClick={() => onSelectTool(tool.id as ToolMode)}
-                className={`p-6 bg-white hand-drawn-border ${rotClass} cursor-pointer transition-all duration-300 flex flex-col justify-between`}
+                className={`w-full text-left p-6 bg-white hand-drawn-border ${rotClass} cursor-pointer transition-all duration-300 flex flex-col justify-between`}
               >
                 <div>
                   <div className="w-10 h-10 bg-[#f5f3ee] flex items-center justify-center rounded-sm mb-4 border border-[#78767d]/20">
@@ -108,7 +110,7 @@ export default function ToolkitBento({ onSelectTool }: ToolkitBentoProps) {
                 <div className="mt-4 flex items-center gap-1 text-xs font-bold text-[#845400] font-label-accent">
                   Launch Tool <span className="text-[10px]">➔</span>
                 </div>
-              </motion.div>
+              </motion.button>
             );
           })}
         </div>

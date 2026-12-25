@@ -76,7 +76,7 @@ function Home() {
             transition={{ delay: 0.3 }}
             className="text-on-surface-variant font-body max-w-xl mx-auto text-base md:text-lg mb-9 leading-relaxed"
           >
-            A physical-feel digital workshop for document artisans. Seamlessly stitch, split, secure, stamp, and format any file layout.
+            A physical-feel digital workshop for document artisans. Seamlessly stitch, split, rotate, stamp, and format your documents.
           </motion.p>
 
           <motion.div 
