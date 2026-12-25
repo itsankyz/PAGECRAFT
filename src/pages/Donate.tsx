@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Heart, Coffee, Zap, Star, Copy, Check, Smartphone } from 'lucide-react';
 import { motion } from 'motion/react';
+import DocumentScene from '../components/DocumentScene';
 
 const UPI_ID = 'ankurz@fam';
 const UPI_LINK = `upi://pay?pa=${UPI_ID}&pn=PageCraft&cu=INR`;
@@ -23,9 +24,7 @@ export default function Donate() {
   };
 
   return (
-    <div className="font-body text-[#1b1c19] bg-[#fbf9f4] min-h-screen relative overflow-x-hidden">
-      <div className="fixed inset-0 pointer-events-none z-50 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-[0.06]"></div>
-      <div className="fixed top-0 bottom-0 left-0 w-1 bg-[#FF6B35] z-50"></div>
+    <div className="pc-shell font-body text-[#1b1c19] bg-[#fbf9f4] min-h-screen relative overflow-x-hidden">
 
       {/* Header */}
       <header className="border-b-2 border-[#00000b]/10 bg-[#fbf9f4] sticky top-0 z-40">
@@ -49,8 +48,9 @@ export default function Donate() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          className="relative text-center mb-16"
         >
+          <DocumentScene compact />
           <div className="inline-flex items-center gap-2 px-4 py-1.5 border-2 border-[#00000b] rounded-full font-mono text-sm text-[#FF6B35] mb-6">
             <Heart className="w-4 h-4 fill-[#FF6B35]" /> Support the Workshop
           </div>

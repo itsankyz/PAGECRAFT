@@ -114,9 +114,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 
 export default function Support() {
   return (
-    <div className="font-body text-[#1b1c19] bg-[#fbf9f4] min-h-screen relative overflow-x-hidden">
-      <div className="fixed inset-0 pointer-events-none z-50 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-[0.06]"></div>
-      <div className="fixed top-0 bottom-0 left-0 w-1 bg-[#FF6B35] z-50"></div>
+    <div className="pc-shell font-body text-[#1b1c19] bg-[#fbf9f4] min-h-screen relative overflow-x-hidden">
 
       <header className="border-b-2 border-[#00000b]/10 bg-[#fbf9f4] sticky top-0 z-40">
         <div className="max-w-[1280px] mx-auto px-4 md:px-16 py-4 flex items-center justify-between">

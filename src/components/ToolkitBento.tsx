@@ -57,7 +57,7 @@ export default function ToolkitBento({ onSelectTool }: ToolkitBentoProps) {
         <div className="grid grid-cols-1 md:grid-cols-4 auto-rows-auto gap-6">
           {/* Main Large Card - AI Formatting (SaaS Aesthetic Highlight) */}
           <motion.div 
-            whileHover={{ y: -4, rotate: 0 }}
+            whileHover={{ y: -7, rotateX: 2, rotateY: -1, rotate: 0 }}
             className="md:col-span-2 md:row-span-2 p-8 bg-white hand-drawn-border tilt-1 cursor-pointer transition-all duration-300 flex flex-col justify-between relative overflow-hidden"
             onClick={() => onSelectTool('format')}
           >
@@ -94,7 +94,7 @@ export default function ToolkitBento({ onSelectTool }: ToolkitBentoProps) {
             return (
               <motion.div
                 key={tool.id}
-                whileHover={{ y: -4, rotate: 0 }}
+                whileHover={{ y: -7, rotateX: 2, rotateY: idx % 2 === 0 ? 1 : -1, rotate: 0 }}
                 onClick={() => onSelectTool(tool.id as ToolMode)}
                 className={`p-6 bg-white hand-drawn-border ${rotClass} cursor-pointer transition-all duration-300 flex flex-col justify-between`}
               >
